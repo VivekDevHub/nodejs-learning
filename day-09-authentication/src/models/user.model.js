@@ -31,5 +31,5 @@ let userSchema = new mongoose.Schema(
   },
 );
 
-let UserModel = mongoose.model("users",userSchema);
-module.exports = UserModel
+let UserModel = mongoose.model("users", userSchema);
+module.exports = UserModel;
