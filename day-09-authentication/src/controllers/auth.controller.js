@@ -49,52 +49,51 @@ let registerController = async (req, res) => {
   }
 };
 
-let loginController = async (req,res) => {
-try {
-  let {email, password} = req.body; //Recieved Data
+let loginController = async (req, res) => {
+  try {
+    let { email, password } = req.body; //Recieved Data
 
-  if(!email || !password) {
-    return res.status(400).json({
-      message:"Email and Password Required"
-    })
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and Password Required",
+      });
+    }
+
+    let isExisted = await UserModel.findOne({ email }); //Check User Exist or not
+
+    if (!isExisted) {
+      return res.status(400).json({
+        message: "User not found",
+      });
+    }
+
+    // Verify Password
+    let comparePass = await bcrypt.compare(password, isExisted.password);
+
+    if (!comparePass) {
+      return res.status(401).json({
+        message: "Invalid Credentials",
+      });
+    }
+
+    //Generate Token
+    let token = jwt.sign({ id: isExisted._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
+
+    //Store Token In Cookie
+    res.cookie("id_card", token);
+
+    //Send Response
+    return res.status(200).json({
+      message: "User Logged In Successfully",
+      user: isExisted,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
   }
+};
 
-  let isExisted = await UserModel.findOne({email}); //Check User Exist or not
-
-  if(!isExisted){
-    return res.status(400).json({
-      message:"User not found"
-    })
-  }
-
-  // Verify Password
-  let comparePass = await bcrypt.compare(password,isExisted.password);
-  
-  if(!comparePass){
-    return res.status(401).json({
-      message:"Invalid Credentials"
-    })
-  }
-
-  //Generate Token
-  let token = jwt.sign({ id:isExisted._id}, process.env.JWT_SECRET, {
-    expiresIn:"1h"
-  });
-
-  //Store Token In Cookie
-  res.cookie("id_card",token)
-
-  //Send Response
-  return res.status(200).json({
-    message:"User Logged In Successfully",
-    user:isExisted
-  })
-  
-} catch (error) {
-  return res.status(500).json({
-    message:"Internal Server Error"
-  })
-}
-}
-
-module.exports = { registerController , loginController};
+module.exports = { registerController, loginController };
