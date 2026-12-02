@@ -10,7 +10,7 @@ const {
 let registerController = async (req, res) => {
   try {
     let { accessToken, refreshToken, newUser } = await registerService(
-      req.body
+      req.body,
     );
 
     res.cookie("accessToken", accessToken, {
